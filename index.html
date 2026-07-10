@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Design Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d12; --bg2:#0f131c; --card:#151a26; --card2:#1a2030;
+  --line:#232c3f; --line2:#2e394f;
+  --text:#e9edf6; --muted:#8b95ab; --muted2:#5e677d;
+  --prepare:#3b74ff; --discovery:#10b98a; --define:#a061ff;
+  --design:#e0a12a; --deliver:#e24a6e; --reference:#697a9c;
+  --shadow:0 12px 40px -12px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(59,116,255,.10), transparent 60%),
+    radial-gradient(1000px 500px at -10% 110%, rgba(160,97,255,.10), transparent 55%),
+    var(--bg);
+  color:var(--text); font-family:'Inter Tight',sans-serif;
+  -webkit-font-smoothing:antialiased; overflow:hidden;
+}
+.app{display:grid; grid-template-columns:236px 1fr; height:100vh}
+/* Sidebar */
+.side{
+  border-right:1px solid var(--line); background:linear-gradient(180deg,var(--bg2),transparent);
+  display:flex; flex-direction:column; padding:22px 16px; gap:4px;
+}
+.brand{display:flex; align-items:center; gap:11px; padding:4px 6px 20px}
+.brand .mark{width:30px;height:30px;border-radius:8px;
+  background:conic-gradient(from 210deg,var(--prepare),var(--discovery),var(--define),var(--design),var(--deliver),var(--prepare));
+  box-shadow:0 0 18px -3px rgba(59,116,255,.6)}
+.brand h1{font-family:'Bebas Neue',sans-serif; font-weight:400; font-size:19px; letter-spacing:.06em; line-height:1;}
+.brand span{display:block; font-size:9.5px; letter-spacing:.32em; color:var(--muted2); margin-top:3px}
+.nav{margin-top:6px; display:flex; flex-direction:column; gap:2px}
+.navlabel{font-size:10px; letter-spacing:.2em; color:var(--muted2); padding:14px 8px 6px; text-transform:uppercase}
+.navitem{display:flex; align-items:center; gap:11px; padding:9px 11px; border-radius:9px;
+  color:var(--muted); font-weight:500; font-size:13.5px; cursor:pointer; border:1px solid transparent; transition:.15s}
+.navitem svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7}
+.navitem:hover{background:var(--card); color:var(--text)}
+.navitem.active{background:var(--card2); color:var(--text); border-color:var(--line2)}
+.side .foot{margin-top:auto; font-size:10.5px; color:var(--muted2); line-height:1.6; padding:12px 8px 0; border-top:1px solid var(--line)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:middle}
+/* Main */
+.main{overflow-y:auto; position:relative}
+.topbar{position:sticky; top:0; z-index:20; backdrop-filter:blur(14px);
+  background:rgba(11,13,18,.82); border-bottom:1px solid var(--line);
+  padding:18px 32px; display:flex; align-items:center; gap:18px}
+.topbar h2{font-family:'Oswald',sans-serif; font-weight:500; font-size:22px; letter-spacing:.01em}
+.count{font-size:12px; color:var(--muted); font-weight:500; padding:3px 10px; border:1px solid var(--line2); border-radius:20px}
+.search{margin-left:auto; position:relative}
+.search input{background:var(--card); border:1px solid var(--line2); color:var(--text);
+  padding:9px 14px 9px 34px; border-radius:10px; font-family:inherit; font-size:13px; width:230px; outline:none; transition:.15s}
+.search input:focus{border-color:var(--prepare); width:270px}
+.search svg{position:absolute; left:11px; top:50%; transform:translateY(-50%); width:15px;height:15px;
+  stroke:var(--muted); fill:none; stroke-width:1.8}
+/* Phase board */
+.board{padding:22px 26px 70px; overflow-x:auto}
+.grid6{display:grid; grid-template-columns:repeat(6,minmax(184px,1fr)); gap:7px; min-width:1180px}
+.phasebar{margin-bottom:9px}
+.phasehead{font-family:'Oswald',sans-serif; font-weight:500; letter-spacing:.16em; font-size:13.5px;
+  text-align:center; padding:10px 8px; border-radius:8px; color:#fff; text-transform:uppercase}
+.bandbar{margin-bottom:13px}
+.band{font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:.2em; color:var(--muted);
+  text-align:center; text-transform:uppercase; padding-bottom:2px; border-bottom:1px solid var(--line)}
+.band.empty{border:none}
+.colsrow{align-items:start}
+.col{display:flex; flex-direction:column; gap:7px}
+.stage{border:1px solid var(--line); border-radius:10px; background:var(--card); overflow:hidden; transition:.15s}
+.stage:hover{border-color:var(--line2)}
+.stagebtn{width:100%; display:flex; align-items:center; gap:9px; padding:11px 11px; cursor:pointer;
+  background:transparent; border:none; color:var(--text); font-family:inherit; text-align:left}
+.stagenum{font-family:'Bebas Neue',sans-serif; font-size:17px; letter-spacing:.03em; min-width:20px; color:var(--nc)}
+.stagebtn .st{flex:1; font-family:'Oswald',sans-serif; font-weight:500; font-size:12px; letter-spacing:.02em;
+  line-height:1.22; text-transform:uppercase}
+.stagebtn .cbadge{font-size:10px; color:var(--muted); border:1px solid var(--line2); border-radius:20px; padding:1px 7px; min-width:22px; text-align:center}
+.stagebtn .chev{width:13px;height:13px;stroke:var(--muted);fill:none;stroke-width:2.2; transition:.2s; flex-shrink:0}
+.stage.open .chev{transform:rotate(180deg)}
+.stage.empty .stagebtn{opacity:.5; cursor:default}
+.drop{display:none; padding:2px 8px 9px; flex-direction:column; gap:6px}
+.stage.open .drop{display:flex}
+.tile{border:1px solid var(--line); border-left:3px solid var(--tc); border-radius:8px; background:var(--bg2);
+  padding:9px 10px; cursor:pointer; transition:.14s}
+.tile:hover{background:var(--card2); transform:translateX(2px)}
+.tile .tn{font-family:'Oswald',sans-serif; font-weight:500; font-size:12.5px; line-height:1.2}
+.tile .tmeta{display:flex; gap:7px; align-items:center; margin-top:6px}
+.tile .ic{width:12px;height:12px;stroke:var(--muted2);fill:none;stroke-width:1.8}
+.tile .haslink{stroke:var(--discovery)} .tile .hasnote{stroke:var(--design)}
+.drop .none{font-size:11px; color:var(--muted2); padding:5px 4px}
+.refsec{min-width:1180px; margin-top:30px}
+.refhead{display:flex; align-items:center; gap:11px; margin-bottom:12px}
+.refhead .bar{width:4px; height:20px; border-radius:3px; background:var(--reference)}
+.refhead h3{font-family:'Bebas Neue',sans-serif; font-weight:400; font-size:20px; letter-spacing:.05em}
+.refgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:8px}
+/* Drawer */
+.scrim{position:fixed; inset:0; background:rgba(4,6,11,.6); backdrop-filter:blur(3px); opacity:0; pointer-events:none; transition:.2s; z-index:40}
+.scrim.open{opacity:1; pointer-events:auto}
+.drawer{position:fixed; top:0; right:0; height:100%; width:440px; max-width:92vw; background:var(--bg2);
+  border-left:1px solid var(--line2); z-index:50; transform:translateX(100%); transition:.26s cubic-bezier(.4,0,.2,1);
+  display:flex; flex-direction:column; box-shadow:-30px 0 80px -20px rgba(0,0,0,.8)}
+.drawer.open{transform:none}
+.dhead{padding:26px 28px 20px; border-bottom:1px solid var(--line)}
+.dhead .dstage{font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:.16em; text-transform:uppercase; font-weight:500}
+.dhead h2{font-family:'Bebas Neue',sans-serif; font-weight:400; font-size:32px; letter-spacing:.03em; line-height:1.05; margin:8px 0 0}
+.dclose{position:absolute; top:22px; right:22px; width:30px;height:30px; border-radius:8px; border:1px solid var(--line2);
+  background:var(--card); color:var(--muted); cursor:pointer; display:grid; place-items:center}
+.dclose svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.dbody{padding:22px 28px; overflow-y:auto; flex:1}
+.fieldlabel{font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted2); font-weight:600; margin:20px 0 8px}
+.fieldlabel:first-child{margin-top:0}
+.purpose{font-size:14px; line-height:1.6; color:var(--text)}
+.tagrow{display:flex; flex-wrap:wrap; gap:6px}
+.tag2{font-size:11px; padding:4px 10px; border-radius:7px; border:1px solid var(--line2); color:var(--muted); background:var(--card)}
+.linkbtn{display:inline-flex; align-items:center; gap:8px; margin-top:2px; padding:10px 15px; border-radius:10px;
+  background:var(--card); border:1px solid var(--line2); color:var(--discovery); font-weight:600; font-size:13px; text-decoration:none; transition:.15s}
+.linkbtn:hover{border-color:var(--discovery)}
+.linkbtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+textarea{width:100%; min-height:120px; background:var(--card); border:1px solid var(--line2); border-radius:11px;
+  color:var(--text); font-family:inherit; font-size:13.5px; line-height:1.55; padding:13px; resize:vertical; outline:none}
+textarea:focus{border-color:var(--design)}
+.savednote{font-size:11px; color:var(--design); margin-top:8px; opacity:0; transition:.2s}
+.savednote.show{opacity:1}
+.addwf{margin-top:18px; width:100%; padding:12px; border-radius:11px; border:1px dashed var(--line2); background:transparent;
+  color:var(--muted); font-family:inherit; font-weight:600; font-size:13px; cursor:pointer; transition:.15s}
+.addwf:hover{color:var(--text); border-color:var(--prepare)}
+/* Workflows */
+.projbar{display:flex; gap:10px; padding:22px 32px 0; align-items:center; flex-wrap:wrap}
+.projbar select, .projbar input{background:var(--card); border:1px solid var(--line2); color:var(--text);
+  padding:9px 13px; border-radius:10px; font-family:inherit; font-size:13px; outline:none}
+.projbar select:focus, .projbar input:focus{border-color:var(--prepare)}
+.btn{padding:9px 16px; border-radius:10px; border:none; background:var(--prepare); color:#fff; font-family:inherit;
+  font-weight:600; font-size:13px; cursor:pointer; transition:.15s}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:var(--card); border:1px solid var(--line2); color:var(--text)}
+.wfcols{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; padding:22px 32px 60px}
+.wfcol{background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:14px; min-height:200px}
+.wfcol h4{font-family:'Oswald',sans-serif; font-weight:500; font-size:13px; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:12px; display:flex; align-items:center; gap:8px}
+.wfcard{background:var(--card); border:1px solid var(--line2); border-radius:11px; padding:12px 13px; margin-bottom:10px; cursor:grab}
+.wfcard .wt{font-family:'Oswald',sans-serif; font-weight:500; font-size:14px; margin-bottom:3px}
+.wfcard .wtool{font-size:11.5px; color:var(--prepare); margin-bottom:7px}
+.wfcard .wn{font-size:12px; color:var(--muted); line-height:1.5}
+.wfcard .wmeta{display:flex; gap:6px; margin-top:9px}
+.empty{color:var(--muted2); font-size:12.5px; text-align:center; padding:30px 10px; line-height:1.6}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line2); border-radius:10px; border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+@media(max-width:820px){.app{grid-template-columns:1fr} .side{display:none} .wfcols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="mark"></div>
+      <div><h1>SERVICE DESIGN</h1><span>TOOLKIT</span></div>
+    </div>
+    <div class="nav">
+      <div class="navlabel">Workspace</div>
+      <div class="navitem active" data-view="catalog">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Tool Catalog
+      </div>
+      <div class="navitem" data-view="workflows">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/><circle cx="19" cy="19" r="2"/></svg>
+        Workflows
+      </div>
+    </div>
+    <div class="foot">
+      <div><span class="dot" style="background:var(--prepare)"></span>Prepare</div>
+      <div><span class="dot" style="background:var(--discovery)"></span>Discovery</div>
+      <div><span class="dot" style="background:var(--define)"></span>Define</div>
+      <div><span class="dot" style="background:var(--design)"></span>Design</div>
+      <div><span class="dot" style="background:var(--deliver)"></span>Deliver</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- CATALOG VIEW -->
+    <div id="catalog">
+      <div class="topbar">
+        <h2>Tool Catalog</h2>
+        <span class="count" id="count">240 methods</span>
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+          <input id="q" placeholder="Search methods...">
+        </div>
+      </div>
+      <div class="board" id="board"></div>
+    </div>
+
+    <!-- WORKFLOWS VIEW -->
+    <div id="workflows" style="display:none">
+      <div class="topbar">
+        <h2>Workflows</h2>
+        <span class="count" id="wfcount">1 project</span>
+      </div>
+      <div class="projbar">
+        <select id="projsel"></select>
+        <input id="newproj" placeholder="New project name...">
+        <button class="btn" id="addproj">Add project</button>
+        <button class="btn ghost" id="addstep">+ Add step</button>
+      </div>
+      <div class="wfcols" id="wfcols"></div>
+    </div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <button class="dclose" id="dclose"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  <div class="dhead">
+    <div class="dstage" id="dstage"></div>
+    <h2 id="dname"></h2>
+  </div>
+  <div class="dbody" id="dbody"></div>
+</aside>
+
+<script>const TOOLS=[{"t": "Research Roadmap", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Research Plan", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Project Scoping Document", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Project Charter", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Stakeholder Communication Plan", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Project Plan", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Gantt Chart", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Update Report", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Lesson Learned Log", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Key Decisions + Meeting Minutes", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "RACI", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Gateway Review", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Update Infographic", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Research Repository", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Interview Repository", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Strategy Map", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "https://www.spiderstrategies.com/strategy-map/", "w": "STAKEHOLDER", "wh": "TOOL", "h": "MAP", "hcd": "SERVICE DESIGN", "n": ""}, {"t": "Thoughtful Execution Tree", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "https://app.mural.co/template/76e5b996-2b97-427e-b0ad-c5510c93dfe2/9a0c9447-9531-441a-a671-1718ae92d311", "w": "DESIGNER", "wh": "TOOL", "h": "MAP", "hcd": "SERVICE DESIGN", "n": ""}, {"t": "Internal Kickoff Meeting", "p": "PREPARE", "s": "SHARED UNDERSTANDING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Client Kickoff Meeting", "p": "PREPARE", "s": "SHARED UNDERSTANDING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Stakeholder Workshop", "p": "PREPARE", "s": "SHARED UNDERSTANDING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Stakeholder Interviews", "p": "PREPARE", "s": "SHARED UNDERSTANDING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Project Planning", "p": "PREPARE", "s": "SHARED UNDERSTANDING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Rapid Facilitation", "p": "PREPARE", "s": "SHARED UNDERSTANDING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "What's on your Radar? Stakeholder Workshop", "p": "PREPARE", "s": "SHARED UNDERSTANDING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Project Canvas", "p": "PREPARE", "s": "VISION & GOAL SETTING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Business Model Canvas", "p": "PREPARE", "s": "VISION & GOAL SETTING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Vision Statements", "p": "PREPARE", "s": "VISION & GOAL SETTING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Objectives & Key Results", "p": "PREPARE", "s": "VISION & GOAL SETTING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Opportunity Assessment", "p": "PREPARE", "s": "VISION & GOAL SETTING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Content Strategy", "p": "PREPARE", "s": "VISION & GOAL SETTING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Project Road Maps", "p": "PREPARE", "s": "VISION & GOAL SETTING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Lean Canvas", "p": "PREPARE", "s": "VISION & GOAL SETTING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "JTBD", "p": "PREPARE", "s": "DEFINE APPROACH", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Agile", "p": "PREPARE", "s": "DEFINE APPROACH", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Design Sprint", "p": "PREPARE", "s": "DEFINE APPROACH", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Lean", "p": "PREPARE", "s": "DEFINE APPROACH", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Deep Dive", "p": "PREPARE", "s": "DEFINE APPROACH", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Wardly Mapping (Value Chain)", "p": "PREPARE", "s": "DEFINE APPROACH", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Time Boxing", "p": "PREPARE", "s": "DEFINE APPROACH", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Problem Hypothesis", "p": "DISCOVERY", "s": "PLANNING & ASSUMPTIONS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "User Hypothesis", "p": "DISCOVERY", "s": "PLANNING & ASSUMPTIONS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Hellmelers Catchism", "p": "DISCOVERY", "s": "PLANNING & ASSUMPTIONS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Assumption Mapping", "p": "DISCOVERY", "s": "PLANNING & ASSUMPTIONS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Future Backcasting", "p": "DISCOVERY", "s": "PLANNING & ASSUMPTIONS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Ecosystem Loops", "p": "DISCOVERY", "s": "PLANNING & ASSUMPTIONS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "System Scenario", "p": "DISCOVERY", "s": "PLANNING & ASSUMPTIONS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Transition Journey", "p": "DISCOVERY", "s": "PLANNING & ASSUMPTIONS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Landscape Scan", "p": "DISCOVERY", "s": "PLANNING & ASSUMPTIONS", "pu": "", "l": "https://civicservicedesign.com/set-the-stage-scanning-the-landscape-639ee588341e#.ts5nqvak9", "w": "DESIGNER", "wh": "PROCESS", "h": "", "hcd": "", "n": ""}, {"t": "Interview Guide", "p": "DISCOVERY", "s": "PLANNING & ASSUMPTIONS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Business Enviornment Canvas", "p": "DISCOVERY", "s": "PLANNING & ASSUMPTIONS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Content Audit", "p": "DISCOVERY", "s": "UNDERSTANDING THE DOMAIN", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Taxonomy", "p": "DISCOVERY", "s": "UNDERSTANDING THE DOMAIN", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Heuristic/Expert Evaluations", "p": "DISCOVERY", "s": "UNDERSTANDING THE DOMAIN", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Data Analysis (Quant)", "p": "DISCOVERY", "s": "UNDERSTANDING THE DOMAIN", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Stakeholder Interviews", "p": "DISCOVERY", "s": "UNDERSTANDING THE DOMAIN", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Market Research", "p": "DISCOVERY", "s": "UNDERSTANDING THE DOMAIN", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Contextual Inqiry", "p": "DISCOVERY", "s": "UNDERSTANDING THE DOMAIN", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Competitor Analysis", "p": "DISCOVERY", "s": "UNDERSTANDING THE DOMAIN", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Desk Research", "p": "DISCOVERY", "s": "UNDERSTANDING THE DOMAIN", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Site Visits", "p": "DISCOVERY", "s": "UNDERSTANDING THE DOMAIN", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Safari", "p": "DISCOVERY", "s": "UNDERSTANDING THE DOMAIN", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Self Exploration", "p": "DISCOVERY", "s": "UNDERSTANDING THE DOMAIN", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Eco System Map", "p": "DISCOVERY", "s": "UNDERSTANDING THE DOMAIN", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "SWOT Analysis", "p": "DISCOVERY", "s": "UNDERSTANDING THE DOMAIN", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Desk Research", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Market Segmentation", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Social Listening", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Sentiment Analysis", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Field Studies", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Customer Immersion", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Site Visits", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Contextual Interviews", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Focus Groups", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "User Workshops", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Role Play", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "5 Whys", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Observations", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Diary Studies", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Questionnaires", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Suveys", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Card Sorting", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Free Listing", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Behavioral Interviews", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Shadowing", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Mobile Ethnography", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Safari", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Morphological Analysis", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "https://koos.staging.d6.twize.nl/tool/service-design-morphological-psychology/", "w": "USERS", "wh": "METHOD", "h": "", "hcd": "SERVICE", "n": ""}, {"t": "Mental Model", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Affinity Diagram", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Conceopt Mapping", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Stakeholder Maps", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Role Mapping", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Mind Map", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Experience Map", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Prioritisation", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Bodystorming", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Ecosystem Visualization", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Timespan Analysis", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Cross Channel Views", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Synthesis Wall", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "https://servicedesigntools.org/tools/synthesis-wall", "w": "", "wh": "METHOD", "h": "MAP", "hcd": "SERVICE", "n": ""}, {"t": "Vertical Campfires", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Thoughtful Execution Tree", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "https://app.mural.co/template/76e5b996-2b97-427e-b0ad-c5510c93dfe2/9a0c9447-9531-441a-a671-1718ae92d311", "w": "DESIGNER", "wh": "TOOL", "h": "MAP", "hcd": "SERVICE DESIGN", "n": ""}, {"t": "Controlled Vocabulary", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Proto Personas", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Data Driven Personas", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Customer Profiles", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Character Profiles", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Message Archetypes", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "System Map + Visual Vocab", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "http://www.elanica.com/systemviz/systemviz-codex2-poster-side1.pdf", "w": "DESIGNER", "wh": "TOOL", "h": "", "hcd": "SYSTEMS THINKING", "n": ""}, {"t": "Actors Map", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Swimlanes", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Aligment Model", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Customer Life Cycle", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Organizational Imapct Analysis", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Ecosystem Map", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Offering Map", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Maturity Model", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Product Operating Model", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "", "w": "DESIGNER", "wh": "TOOL", "h": "MAP", "hcd": "SERVICE DESIGN", "n": ""}, {"t": "Business Capability Map", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "https://www.leanix.net/en/wiki/ea/business-capability", "w": "DESIGNER", "wh": "TOOL", "h": "MAP", "hcd": "SERVICE DESIGN", "n": ""}, {"t": "A Day in the Life", "p": "DISCOVERY", "s": "INSIGHTS & OPPORTUNITIES", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Customer/User Journey Map", "p": "DISCOVERY", "s": "INSIGHTS & OPPORTUNITIES", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Task Analysis", "p": "DISCOVERY", "s": "INSIGHTS & OPPORTUNITIES", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Customer/User Expereince Map", "p": "DISCOVERY", "s": "INSIGHTS & OPPORTUNITIES", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Experience View", "p": "DISCOVERY", "s": "INSIGHTS & OPPORTUNITIES", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Expectation Maps (Diagnosis Tool)", "p": "DISCOVERY", "s": "INSIGHTS & OPPORTUNITIES", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "KANO Analysis", "p": "DISCOVERY", "s": "INSIGHTS & OPPORTUNITIES", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "JTBD/Jobs Stories", "p": "DISCOVERY", "s": "INSIGHTS & OPPORTUNITIES", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "User Stories", "p": "DISCOVERY", "s": "INSIGHTS & OPPORTUNITIES", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Storyboarding", "p": "DISCOVERY", "s": "INSIGHTS & OPPORTUNITIES", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Touch Point Matrix", "p": "DISCOVERY", "s": "INSIGHTS & OPPORTUNITIES", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Hot Spots View", "p": "DISCOVERY", "s": "INSIGHTS & OPPORTUNITIES", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Blueprint", "p": "DISCOVERY", "s": "INSIGHTS & OPPORTUNITIES", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Problem Solution Canvas", "p": "DISCOVERY", "s": "INSIGHTS & OPPORTUNITIES", "pu": "", "l": "https://medium.com/@epicantus/problem-solution-fit-canvas-aa3dd59cb4fe#:~:text=%20The%20Problem-Solution%20Fit%20canvas.%20%201%20Customer,sharpen%20your%20communication%20with%20strong%20triggers%2C...%20More%20", "w": "ALL", "wh": "TOOL", "h": "MAP", "hcd": "SERVICE DESIGN", "n": ""}, {"t": "Map Cross Impacts", "p": "DISCOVERY", "s": "FUTURES FORECAST", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "100 Ways Anything Can Be Different", "p": "DISCOVERY", "s": "FUTURES FORECAST", "pu": "", "l": "https://www.ca-ilg.org/sites/main/files/file-attachments/iftf_fast_futures_-_game_facilitation_guide_-_100_ways_anything_can_be_different_in_the_future.pdf?1635791664", "w": "", "wh": "TOOL", "h": "", "hcd": "FUTURES", "n": ""}, {"t": "Tech Decision Tool", "p": "DISCOVERY", "s": "GRADE & VALUATE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "SIPOC", "p": "DISCOVERY", "s": "GRADE & VALUATE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Value Proposition Design", "p": "DEFINE", "s": "DEFINE THE PROBLEM", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Elevator Pitch", "p": "DEFINE", "s": "DEFINE THE PROBLEM", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "UX Guidelines", "p": "DEFINE", "s": "GUIDELINES & INSPIRATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "UX Visioning", "p": "DEFINE", "s": "GUIDELINES & INSPIRATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Style Scopes", "p": "DEFINE", "s": "GUIDELINES & INSPIRATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Element Collage", "p": "DEFINE", "s": "GUIDELINES & INSPIRATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Style Guides", "p": "DEFINE", "s": "GUIDELINES & INSPIRATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Design Principles", "p": "DEFINE", "s": "GUIDELINES & INSPIRATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Mood Board", "p": "DEFINE", "s": "GUIDELINES & INSPIRATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Design Charettes", "p": "DEFINE", "s": "IDEATION & COCREATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Design Workshop", "p": "DEFINE", "s": "IDEATION & COCREATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Imagine Workshop", "p": "DEFINE", "s": "IDEATION & COCREATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Group Sketching", "p": "DEFINE", "s": "IDEATION & COCREATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Co-Creation", "p": "DEFINE", "s": "IDEATION & COCREATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Possible Futures", "p": "DEFINE", "s": "IDEATION & COCREATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Deisgn the Box", "p": "DEFINE", "s": "IDEATION & COCREATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Crazy 8s", "p": "DEFINE", "s": "IDEATION & COCREATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Dot Voting", "p": "DEFINE", "s": "IDEATION & COCREATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Tomorrows Headlines", "p": "DEFINE", "s": "IDEATION & COCREATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "What If", "p": "DEFINE", "s": "IDEATION & COCREATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Create Workshops", "p": "DEFINE", "s": "IDEATION & COCREATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Lego Serious Play", "p": "DEFINE", "s": "IDEATION & COCREATION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "User Scenarios/Journeys", "p": "DEFINE", "s": "SCENARIOS & STORYBOARDING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Use Cases", "p": "DEFINE", "s": "SCENARIOS & STORYBOARDING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Story Boarding", "p": "DEFINE", "s": "SCENARIOS & STORYBOARDING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Process Flows", "p": "DEFINE", "s": "SCENARIOS & STORYBOARDING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Evidencing", "p": "DEFINE", "s": "SCENARIOS & STORYBOARDING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Scenarios", "p": "DEFINE", "s": "SCENARIOS & STORYBOARDING", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Systems Leverage Canvas", "p": "DEFINE", "s": "SCENARIOS & STORYBOARDING", "pu": "", "l": "https://blog.kumu.io/introducing-radar-plots-b46fc4c6e61e", "w": "DESIGNER", "wh": "PROCESS", "h": "MAP", "hcd": "SYSTEMS THINKING", "n": ""}, {"t": "UI Design Comps", "p": "DEFINE", "s": "COMMUNICATING IDEAS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Issue Cards", "p": "DEFINE", "s": "COMMUNICATING IDEAS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Visual Mock-Ups", "p": "DEFINE", "s": "COMMUNICATING IDEAS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Storyboards", "p": "DEFINE", "s": "COMMUNICATING IDEAS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Poster", "p": "DEFINE", "s": "COMMUNICATING IDEAS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Micro Copy & Content", "p": "DEFINE", "s": "COMMUNICATING IDEAS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Advertisement", "p": "DEFINE", "s": "COMMUNICATING IDEAS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Images", "p": "DEFINE", "s": "COMMUNICATING IDEAS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Task Analysis Grid", "p": "DEFINE", "s": "COMMUNICATING IDEAS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Blueprint", "p": "DEFINE", "s": "COMMUNICATING IDEAS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Giga Map", "p": "DEFINE", "s": "COMMUNICATING IDEAS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Synthesis Map", "p": "DEFINE", "s": "COMMUNICATING IDEAS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Business Capability Map", "p": "DEFINE", "s": "COMMUNICATING IDEAS", "pu": "", "l": "https://www.leanix.net/en/wiki/ea/business-capability", "w": "DESIGNER", "wh": "TOOL", "h": "MAP", "hcd": "SERVICE DESIGN", "n": ""}, {"t": "Lo-Fi Prototype / Wireframe", "p": "DESIGN", "s": "BUILD THE EXPERIENCE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Hi-Fi Prototype / Wireframe", "p": "DESIGN", "s": "BUILD THE EXPERIENCE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Paper Prototype", "p": "DESIGN", "s": "BUILD THE EXPERIENCE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Clickable Prototype", "p": "DESIGN", "s": "BUILD THE EXPERIENCE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Wizard of Oz", "p": "DESIGN", "s": "BUILD THE EXPERIENCE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Cognititve Walk Througgh", "p": "DESIGN", "s": "BUILD THE EXPERIENCE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Desktop Walk Through", "p": "DESIGN", "s": "BUILD THE EXPERIENCE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Origami", "p": "DESIGN", "s": "BUILD THE EXPERIENCE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Prototype (Lego)", "p": "DESIGN", "s": "BUILD THE EXPERIENCE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Staging", "p": "DESIGN", "s": "BUILD THE EXPERIENCE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Experience Prototypes", "p": "DESIGN", "s": "BUILD THE EXPERIENCE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Prototype", "p": "DESIGN", "s": "BUILD THE EXPERIENCE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Role Play", "p": "DESIGN", "s": "BUILD THE EXPERIENCE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Theatrical Tools", "p": "DESIGN", "s": "BUILD THE EXPERIENCE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Visual Preference Testing", "p": "DESIGN", "s": "VALIDATE IDEAS & OPTIMIZE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Multivariate Testing", "p": "DESIGN", "s": "VALIDATE IDEAS & OPTIMIZE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Proposition Testing", "p": "DESIGN", "s": "VALIDATE IDEAS & OPTIMIZE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "High Level Modeling", "p": "DESIGN", "s": "VALIDATE IDEAS & OPTIMIZE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Coffee Shop Test", "p": "DESIGN", "s": "VALIDATE IDEAS & OPTIMIZE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Heuristic Evaluation", "p": "DESIGN", "s": "VALIDATE IDEAS & OPTIMIZE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Constructive Interaction", "p": "DESIGN", "s": "VALIDATE IDEAS & OPTIMIZE", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "NPS", "p": "DESIGN", "s": "METRICS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "ServiceQual", "p": "DESIGN", "s": "METRICS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Financial Dashboard", "p": "DESIGN", "s": "METRICS", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "UX Guidelines", "p": "DELIVER", "s": "IMPLEMENTATION, HANDOVER & ADOPTION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Design Principles", "p": "DELIVER", "s": "IMPLEMENTATION, HANDOVER & ADOPTION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Experience Principles", "p": "DELIVER", "s": "IMPLEMENTATION, HANDOVER & ADOPTION", "pu": "Guide multiple teams or work-streams to pursue the same goals in terms of user experience.", "l": "https://servicedesigntools.org/tools/experience-principles", "w": "ALL", "wh": "TOOL", "h": "TEXT", "hcd": "EXPERIENCE", "n": "・They are based on research, and incorporate insights about what users expect from the relationship with a specific organization or service"}, {"t": "Service Specifications", "p": "DELIVER", "s": "IMPLEMENTATION, HANDOVER & ADOPTION", "pu": "Describe every touchpoints, features and interaction in details to support detailed design and implementation", "l": "https://servicedesigntools.org/tools/service-specifications", "w": "STAKEHOLDER", "wh": "TOOL", "h": "TEXT", "hcd": "SERVICE", "n": "・ The service specifications typically mention also the design principles that inspired the entire project, defining the foundation of the overall experience. Each step in the experience and touchpoints are then described in detail, including drawings, pictures or any other relevant material that can help understanding the specific indications."}, {"t": "Pattern Libraries", "p": "DELIVER", "s": "IMPLEMENTATION, HANDOVER & ADOPTION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Guidelines", "p": "DELIVER", "s": "IMPLEMENTATION, HANDOVER & ADOPTION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Specification Documents", "p": "DELIVER", "s": "IMPLEMENTATION, HANDOVER & ADOPTION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Story Telling", "p": "DELIVER", "s": "IMPLEMENTATION, HANDOVER & ADOPTION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Role Script", "p": "DELIVER", "s": "IMPLEMENTATION, HANDOVER & ADOPTION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Blueprint", "p": "DELIVER", "s": "IMPLEMENTATION, HANDOVER & ADOPTION", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "MVP", "p": "DELIVER", "s": "RELEASE TO THE WORLD", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Real Life Pilot", "p": "DELIVER", "s": "RELEASE TO THE WORLD", "pu": "", "l": "", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Lean Service Creation Tool Kit", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "https://futurice.com/lean-service-creation/download-lsc-canvas", "w": "SERVICE STAFF", "wh": "TOOL KIT", "h": "", "hcd": "SERVICE", "n": ""}, {"t": "Digital Service Design Toolkit", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "https://s3-eu-west-1.amazonaws.com/clearleft-v5/uploads/Digital-Service-Design-toolkit.jpg?mtime=20171023090612", "w": "", "wh": "TOOL KIT", "h": "", "hcd": "SERVICE", "n": ""}, {"t": "Documentation", "p": "PREPARE", "s": "(unfiled resource)", "pu": "", "l": "https://digitalservices.maidstone.gov.uk/about-us/toolkits/service-design-toolkit/3-project-documentation", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "10 Types of Innovation", "p": "PREPARE", "s": "STRATEGY / METHOD", "pu": "", "l": "https://doblin.com/dist/images/uploads/TenTypesInnovation.pdf", "w": "DESIGNER", "wh": "METHOD", "h": "TEXT", "hcd": "DESIGN STRATEGY", "n": "https://www.doblin.com/dist/images/uploads/Doblin_TenTypesBrochure_Web.pdf"}, {"t": "Design Thinking + ADDIE", "p": "PREPARE", "s": "SET UP", "pu": "", "l": "https://elearningindustry.com/design-thinking-and-addie-create-ultimate-learning-experience", "w": "", "wh": "TOOL KIT", "h": "", "hcd": "DESIGN STRATEGY", "n": "Assess level of DS aptitude"}, {"t": "5 Essentials of Operational Excellence", "p": "DISCOVERY", "s": "(unfiled resource)", "pu": "", "l": "https://www.bpminstitute.org/resources/articles/five-essentials-operational-excellence", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Design Workshop Toolkit", "p": "DISCOVERY", "s": "DEFINE THE PROBLEM", "pu": "", "l": "https://cdn2.hubspot.net/hubfs/2240729/resources/Service%20design%20toolkit%20ALPHA.pdf?__hstc=174181757.04a02ae904e83e574ade029724de50f6.1662668844747.1662668844747.1662668844747.1&__hssc=174181757.1.1662668844747&__hsfp=2875269484&hsCtaTracking=b31c81e7-8dfd-45a5-a420-2d2a524747f8%7C587e848b-9670-429e-94fd-acf9b9e021a5", "w": "STAKEHOLDER", "wh": "PROCESS", "h": "WORKSHOP", "hcd": "SERVICE", "n": ""}, {"t": "Vertical Campfire / Research Wall", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "https://www.thisisservicedesigndoing.com/methods/building-a-research-wall", "w": "", "wh": "METHOD", "h": "MAP", "hcd": "SERVICE", "n": ""}, {"t": "Segmenting Qualitative Data in Excel", "p": "DISCOVERY", "s": "INTERPRETING DATA", "pu": "", "l": "https://www.kaianalytics.com/post/segmenting-qualitative-data-in-excel-using-power-query", "w": "DESIGNER", "wh": "TOOL", "h": "", "hcd": "SERVICE", "n": ""}, {"t": "Qualitative Coding", "p": "DISCOVERY", "s": "(unfiled resource)", "pu": "Qualitative Research Analysis Tool", "l": "https://www.userinterviews.com/blog/qualitative-coding-ux-research-analysis", "w": "DESIGNER", "wh": "TOOL", "h": "", "hcd": "SERVICE", "n": ""}, {"t": "Business Enviornment Canvas - Strategyzer", "p": "DISCOVERY", "s": "LANDSCAPE SCAN", "pu": "", "l": "https://www.strategyzer.com/blog/posts/2015/10/14/how-to-scan-through-your-environments-disruptive-threats-and-opportunities", "w": "DESIGNER", "wh": "TOOL", "h": "MAP", "hcd": "SERVICE", "n": ""}, {"t": "PESTLE Analysis", "p": "DISCOVERY", "s": "LANDSCAPE SCAN", "pu": "", "l": "https://digitalleadership.com/unite/pestle-analysis/", "w": "DESIGNER", "wh": "TOOL", "h": "MAP", "hcd": "SERVICE", "n": ""}, {"t": "Innovation Toolkit", "p": "DISCOVERY", "s": "FUTURES FORECAST", "pu": "", "l": "https://www.boardofinnovation.com/tools", "w": "ALL", "wh": "TOOL", "h": "", "hcd": "FUTURES", "n": ""}, {"t": "Cross Impacts Map", "p": "DISCOVERY", "s": "FUTURES FORECAST", "pu": "", "l": "https://medium.com/foresight-matters/iftf-foresight-tool-map-complex-impacts-during-a-time-of-uncertainty-94801ed93e79", "w": "", "wh": "TECHNIQUE", "h": "", "hcd": "FUTURES", "n": ""}, {"t": "Mental Model Diagram", "p": "DISCOVERY", "s": "UNDERSTANDING PEOPLE", "pu": "", "l": "https://career-advising.ndsu.edu/blog/2022/11/01/the-importance-of-mental-models/", "w": "DESIGNER", "wh": "TECHNIQUE", "h": "MAP", "hcd": "SERVICE DESIGN", "n": ""}, {"t": "Persona Matrix", "p": "DISCOVERY", "s": "MODELING", "pu": "", "l": "https://docs.google.com/spreadsheets/d/1ZE6Rp1Kq7s_VOBIcRHnQdNx4Spor8kHMGR_CAEfsuSg/copy", "w": "", "wh": "TOOL", "h": "TEXT", "hcd": "EXPERIENCE", "n": ""}, {"t": "Service Design Workshop Toolkit", "p": "DEFINE", "s": "IDEATION & COCREATION", "pu": "", "l": "https://cdn2.hubspot.net/hubfs/2240729/resources/Service%20design%20toolkit%20ALPHA.pdf?__hstc=174181757.04a02ae904e83e574ade029724de50f6.1662668844747.1662668844747.1662668844747.1&__hssc=174181757.1.1662668844747&__hsfp=2875269484&hsCtaTracking=b31c81e7-8dfd-45a5-a420-2d2a524747f8%7C587e848b-9670-429e-94fd-acf9b9e021a5", "w": "STAKEHOLDER", "wh": "PROCESS", "h": "WORKSHOP", "hcd": "SERVICE", "n": ""}, {"t": "Synthesis / Giga Map", "p": "DEFINE", "s": "(unfiled resource)", "pu": "", "l": "https://slab.ocadu.ca/project/synthesis-maps-gigamaps", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Financial Analysis Dashboard", "p": "DESIGN", "s": "(unfiled resource)", "pu": "", "l": "https://www.youtube.com/watch?v=z26zbiGJnd4", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Service Design Taxonomy", "p": "REFERENCE", "s": "(unfiled resource)", "pu": "", "l": "https://www.behance.net/gallery/32843631/Service-Design-Taxonomy", "w": "DESIGNER", "wh": "SOURCE", "h": "", "hcd": "SERVICE", "n": ""}, {"t": "Periodic Table of Visualization Methods", "p": "REFERENCE", "s": "(unfiled resource)", "pu": "", "l": "https://www.visual-literacy.org/periodic_table/periodic_table.html", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "A Designer's Guide to Systems Thinking", "p": "REFERENCE", "s": "(unfiled resource)", "pu": "", "l": "https://boxesandarrows.com/activating-change-a-designers-guide-to-systems-thinking/", "w": "", "wh": "", "h": "", "hcd": "SYSTEMS THINKING", "n": ""}, {"t": "Playbook for Strategic Insight & Innovation", "p": "REFERENCE", "s": "(unfiled resource)", "pu": "", "l": "http://web.stanford.edu/group/archaeolog/cgi-bin/archaeolog/wp-content/uploads/2020/05/Playbook-for-Strategic-Foresight-and-Innovation-US-Stanford.pdf", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "IFTF Future Readiness Playbook 1 of 4", "p": "REFERENCE", "s": "(unfiled resource)", "pu": "", "l": "https://www.yccd.edu/wp-content/uploads/2020/11/IFTF_Vantage_FutureReadinessPlaybook_Chapter1of4-1.pdf", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}, {"t": "Intro to Foresight", "p": "REFERENCE", "s": "(unfiled resource)", "pu": "", "l": "https://www.foresightu.com/wp-content/uploads/2021/09/TFG1-IntroToForesight-EXEC-V1.2.pdf", "w": "", "wh": "", "h": "", "hcd": "", "n": ""}];</script>
+<script>
+const PHASES=["PREPARE","DISCOVERY","DEFINE","DESIGN","DELIVER","REFERENCE"];
+const CLR={PREPARE:"var(--prepare)",DISCOVERY:"var(--discovery)",DEFINE:"var(--define)",DESIGN:"var(--design)",DELIVER:"var(--deliver)",REFERENCE:"var(--reference)"};
+const notes={};           // toolName -> note (in-memory)
+let query="";
+
+// ---- canonical taxonomy (from the toolkit home grid) ----
+// six board columns; DISCOVERY splits into RESEARCH + ANALYSIS
+const PHASESPAN=[["PREPARE",1],["DISCOVERY",2],["DEFINE",1],["DESIGN",1],["DELIVER",1]];
+const BANDS=["", "RESEARCH", "ANALYSIS", "", "", "LAUNCH / HANDOVER"];
+const COLS=[
+ {ph:"PREPARE", stages:[["01","SET UP"],["02","SHARED UNDERSTANDING"],["03","VISION & GOAL SETTING"],["04","DEFINE APPROACH"],["05","STRATEGY / METHOD"]]},
+ {ph:"DISCOVERY", stages:[["01","PLANNING & ASSUMPTIONS"],["02","UNDERSTANDING THE DOMAIN"],["03","UNDERSTANDING PEOPLE"]]},
+ {ph:"DISCOVERY", stages:[["06","INTERPRETING DATA"],["07","MODELING"],["08","INSIGHTS & OPPORTUNITIES"],["09","FUTURES FORECAST"],["10","GRADE & VALUATE"],["11","BENCHMARK"]]},
+ {ph:"DEFINE", stages:[["01","DEFINE THE PROBLEM"],["02","GUIDELINES & INSPIRATION"],["03","IDEATION & COCREATION"],["04","SCENARIOS & STORYBOARDING"],["05","COMMUNICATING IDEAS"]]},
+ {ph:"DESIGN", stages:[["01","PROTOTYPE"],["02","BUILD THE EXPERIENCE"],["03","CONCEPT"],["04","VALIDATE IDEAS & OPTIMIZE"],["05","METRICS"]]},
+ {ph:"DELIVER", stages:[["01","IMPLEMENTATION, HANDOVER & ADOPTION"],["02","RELEASE TO THE WORLD"],["03","LEARN & ITERATE"],["04","GATHER FEEDBACK"],["05","EVOLVE"]]}
+];
+// where to send tools whose stage isn't an exact canonical match (keeps nothing lost)
+const FALLBACK={PREPARE:"SET UP",DISCOVERY:"PLANNING & ASSUMPTIONS",DEFINE:"COMMUNICATING IDEAS",DESIGN:"METRICS",DELIVER:"IMPLEMENTATION, HANDOVER & ADOPTION"};
+const norm=s=>(s||"").trim().toUpperCase();
+
+// build buckets: key = phase + "||" + stageName -> [toolIndex,...]
+const canon={}; COLS.forEach(c=>{canon[c.ph]=canon[c.ph]||new Set(); c.stages.forEach(s=>canon[c.ph].add(s[1]));});
+const buckets={}; const refTools=[];
+TOOLS.forEach((t,i)=>{
+  if(t.p==="REFERENCE"){refTools.push(i); return;}
+  let st=norm(t.s);
+  if(!canon[t.p]||!canon[t.p].has(st)) st=FALLBACK[t.p]||st;
+  const k=t.p+"||"+st; (buckets[k]=buckets[k]||[]).push(i);
+});
+const openSet=new Set();   // open stage keys
+
+// ---- data shims for demo workflow ----
+let projects=[{id:1,name:"Example — Acme Onboarding Redesign"}];
+let steps=[
+  {proj:1,tool:"Stakeholder Interviews",title:"Kickoff & stakeholder alignment",note:"Booked 3 dept heads for Tues.",status:"Done"},
+  {proj:1,tool:"Assumption Mapping",title:"Surface risky assumptions",note:"Focus on the signup drop-off assumption.",status:"In progress"},
+  {proj:1,tool:"Customer/User Journey Map",title:"Map the current onboarding journey",note:"Use support tickets as evidence.",status:"Not started"}
+];
+let curProj=1;
+
+// ---------- CATALOG (phase board) ----------
+const LINK_SVG='<svg class="ic haslink" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>';
+const NOTE_SVG='<svg class="ic hasnote" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
+const CHEV='<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+const tileHTML=i=>{const t=TOOLS[i];
+  return `<div class="tile" data-i="${i}" style="--tc:${CLR[t.p]}">
+    <div class="tn">${t.t}</div>
+    <div class="tmeta">${t.l?LINK_SVG:''}${notes[t.t]?NOTE_SVG:''}${(t.w||t.wh)?`<span style="font-size:9.5px;letter-spacing:.06em;color:var(--muted2);text-transform:uppercase">${[t.w,t.wh].filter(Boolean)[0]||''}</span>`:''}</div>
+  </div>`;};
+
+function toolsFor(ph,stage){return (buckets[ph+"||"+stage]||[]);}
+function matchIdx(i){const t=TOOLS[i],q=query.toLowerCase();
+  return !q||t.t.toLowerCase().includes(q)||(t.s||'').toLowerCase().includes(q)||(t.pu||'').toLowerCase().includes(q);}
+
+function render(){
+  const q=query.trim();
+  // header bar
+  let bar='<div class="grid6 phasebar">';
+  PHASESPAN.forEach(([ph,span])=>{bar+=`<div class="phasehead" style="grid-column:span ${span};background:${CLR[ph]}">${ph}</div>`;});
+  bar+='</div>';
+  // band row
+  let band='<div class="grid6 bandbar">';
+  BANDS.forEach(b=>{band+=`<div class="band ${b?'':'empty'}">${b}</div>`;});
+  band+='</div>';
+  // columns
+  let cols='<div class="grid6 colsrow">';
+  let visible=0;
+  COLS.forEach((c)=>{
+    cols+='<div class="col">';
+    c.stages.forEach(([num,name])=>{
+      const idxs=toolsFor(c.ph,name);
+      const shown=q?idxs.filter(matchIdx):idxs;
+      const isOpen=q?shown.length>0:openSet.has(c.ph+"||"+name);
+      if(q&&shown.length===0&&idxs.length>=0 && q) { /* keep header, closed */ }
+      visible+=shown.length;
+      const key=c.ph+"||"+name;
+      const empty=idxs.length===0;
+      cols+=`<div class="stage ${isOpen?'open':''} ${empty&&!q?'empty':''}" data-key="${key}">
+        <button class="stagebtn" data-key="${key}" ${empty?'data-empty="1"':''}>
+          <span class="stagenum" style="--nc:${CLR[c.ph]}">${num}</span>
+          <span class="st">${name}</span>
+          <span class="cbadge">${idxs.length}</span>
+          ${empty?'':CHEV}
+        </button>
+        <div class="drop">${shown.length?shown.map(tileHTML).join(''):(q?'':'<div class="none">No tools in this stage yet.</div>')}</div>
+      </div>`;
+    });
+    cols+='</div>';
+  });
+  cols+='</div>';
+  // reference section
+  let ref='';
+  const refShown=q?refTools.filter(matchIdx):refTools;
+  if(refShown.length){
+    ref=`<div class="refsec"><div class="refhead"><div class="bar"></div><h3>REFERENCE &amp; INSPIRATION</h3></div>
+      <div class="refgrid">${refShown.map(tileHTML).join('')}</div></div>`;
+  }
+  document.getElementById('board').innerHTML=bar+band+cols+ref;
+  document.getElementById('count').textContent=(q?visible+refShown.length:TOOLS.length)+" methods";
+
+  // wire up
+  document.querySelectorAll('.stagebtn').forEach(b=>{
+    if(b.dataset.empty)return;
+    b.onclick=()=>{const k=b.dataset.key; if(openSet.has(k))openSet.delete(k); else openSet.add(k);
+      if(!query.trim())render();};
+  });
+  document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>openDrawer(+t.dataset.i));
+}
+
+// ---------- DRAWER ----------
+function openDrawer(i){
+  const t=TOOLS[i];
+  document.getElementById('dstage').textContent=t.s||'';
+  document.getElementById('dstage').style.color=CLR[t.p];
+  document.getElementById('dname').textContent=t.t;
+  const tags=[["Who",t.w],["What",t.wh],["How",t.h],["HCD",t.hcd]].filter(x=>x[1]);
+  let b="";
+  if(t.pu){b+=`<div class="fieldlabel">Purpose</div><div class="purpose">${t.pu}</div>`;}
+  if(tags.length){b+=`<div class="fieldlabel">Tags</div><div class="tagrow">${tags.map(x=>`<span class="tag2">${x[0]}: ${x[1]}</span>`).join('')}</div>`;}
+  if(t.l){b+=`<div class="fieldlabel">Resource</div><a class="linkbtn" href="${t.l}" target="_blank"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg>Open resource</a>`;}
+  b+=`<div class="fieldlabel">My notes</div>
+    <textarea id="note" placeholder="Add a note about ${t.t}...">${notes[t.t]||''}</textarea>
+    <div class="savednote" id="saved">Saved ✓</div>
+    <button class="addwf" id="towf">+ Add to a workflow</button>`;
+  document.getElementById('dbody').innerHTML=b;
+  const ta=document.getElementById('note');
+  ta.oninput=()=>{notes[t.t]=ta.value; const s=document.getElementById('saved'); s.classList.add('show'); clearTimeout(window._n); window._n=setTimeout(()=>s.classList.remove('show'),900);};
+  document.getElementById('towf').onclick=()=>{addStepFromTool(t.t); closeDrawer(); switchView('workflows');};
+  document.getElementById('scrim').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+}
+function closeDrawer(){document.getElementById('scrim').classList.remove('open');document.getElementById('drawer').classList.remove('open');render();}
+document.getElementById('dclose').onclick=closeDrawer;
+document.getElementById('scrim').onclick=closeDrawer;
+
+// ---------- WORKFLOWS ----------
+const WFSTATUS=["Not started","In progress","Done"];
+function renderProjSel(){
+  const s=document.getElementById('projsel');
+  s.innerHTML=projects.map(p=>`<option value="${p.id}" ${p.id===curProj?'selected':''}>${p.name}</option>`).join('');
+  document.getElementById('wfcount').textContent=projects.length+(projects.length===1?" project":" projects");
+}
+function renderWF(){
+  renderProjSel();
+  const cols=document.getElementById('wfcols');
+  const mine=steps.filter(s=>s.proj===curProj);
+  cols.innerHTML=WFSTATUS.map(st=>{
+    const items=mine.filter(s=>s.status===st);
+    const clr=st==="Done"?"var(--discovery)":st==="In progress"?"var(--design)":"var(--muted2)";
+    return `<div class="wfcol"><h4><span class="dot" style="background:${clr}"></span>${st} · ${items.length}</h4>
+      ${items.length?items.map(s=>`<div class="wfcard">
+        <div class="wt">${s.title}</div>
+        <div class="wtool">↳ ${s.tool}</div>
+        ${s.note?`<div class="wn">${s.note}</div>`:''}
+      </div>`).join(''):'<div class="empty">Nothing here yet</div>'}
+    </div>`;
+  }).join('');
+}
+function addStepFromTool(tool){
+  steps.push({proj:curProj,tool,title:tool,note:"",status:"Not started"});
+  renderWF();
+}
+document.getElementById('projsel').onchange=e=>{curProj=+e.target.value;renderWF();};
+document.getElementById('addproj').onclick=()=>{
+  const v=document.getElementById('newproj').value.trim(); if(!v)return;
+  const id=Date.now(); projects.push({id,name:v}); curProj=id;
+  document.getElementById('newproj').value=''; renderWF();
+};
+document.getElementById('addstep').onclick=()=>{
+  const opts=TOOLS.map(t=>t.t);
+  const pick=prompt("Add a tool as a workflow step — type a tool name:\\n(e.g. "+opts[0]+")");
+  if(pick){const match=TOOLS.find(t=>t.t.toLowerCase()===pick.toLowerCase())||{t:pick}; addStepFromTool(match.t);}
+};
+
+// ---------- NAV ----------
+function switchView(v){
+  document.getElementById('catalog').style.display=v==='catalog'?'':'none';
+  document.getElementById('workflows').style.display=v==='workflows'?'':'none';
+  document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.view===v));
+  if(v==='workflows')renderWF();
+}
+document.querySelectorAll('.navitem').forEach(n=>n.onclick=()=>switchView(n.dataset.view));
+document.getElementById('q').oninput=e=>{query=e.target.value;render();};
+
+// init
+render(); renderProjSel();
+</script>
+</body>
+</html>
